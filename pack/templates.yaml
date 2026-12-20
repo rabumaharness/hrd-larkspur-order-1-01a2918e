@@ -1,26 +1,24 @@
-address_after_cutoff: We couldn't change your address for this week's delivery since
-  the cutoff has passed. Please try again before {delivery_day}.
-address_changed: Your delivery address has been updated for your next box on {delivery_day}.
+address_after_cutoff: We couldn't change your address for the upcoming delivery because
+  the cutoff has passed. It'll be updated for the following {delivery_day}.
+address_changed: We've updated your delivery address. Your next box will go to the
+  new address starting {delivery_day}.
 approval_hold: Thank you for your patience. This needs a manager's approval; we will
   update you shortly.
-ask_pause_length: How many weeks would you like to pause? Just let us know and we'll
-  take care of it.
-ask_photo: To help us resolve this, please send a photo of the spoiled item. We'll
-  review and get back to you.
-cancel_done: Your subscription has been canceled. We're sorry to see you go—you're
-  always welcome back!
-credit_done: We've added {amount} in store credit to your account for the spoiled
-  meal. Sorry about that!
+ask_pause_length: How many weeks would you like to pause your subscription? Let us
+  know and we'll take care of it.
+ask_photo: We need a photo of the spoiled meal to process a refund. Please send one
+  and we'll take it from there.
+cancel_done: We've canceled your subscription. If you ever want to start again, just
+  reach out.
 handoff_note: 'Handed to a person: {reason}. No money moved.'
-packing_report_summary: Here's your packing report summary for this week.
-pause_done: We've paused your deliveries for {weeks}. No charges during that time.
-refund_done: We've refunded {amount} for the missing items. You should see it in your
-  account soon.
-skip_done: We've skipped your next open box for {week}. You won't be charged until
-  you're ready to resume.
-skip_following_week: Since your request came after the cutoff, your skip applies to
-  the week of {delivery_day}. We'll see you then!
-swap_done: We've swapped your meal for the one you requested. Enjoy your next box
-  on {delivery_day}!
-swap_refused_allergen: We couldn't make that swap because it contains an ingredient
-  you've listed as an allergen. Please choose a different option.
+packing_report_summary: Here's your packing report for today. Please review the details
+  and let us know if anything needs attention.
+pause_done: We've paused your subscription for {weeks}. Your next box will be delivered
+  on {delivery_day} after the pause ends.
+refund_done: We've processed a refund of {amount:money} to your original payment method.
+skip_done: We've marked your next open box to be skipped. You're all set until {delivery_day}.
+skip_following_week: Since the cutoff has passed, we'll skip your box for the week
+  of {week}. Your deliveries will resume as normal after that.
+swap_done: We've swapped your meal as requested. Your updated box will arrive on {delivery_day}.
+swap_refused_allergen: We couldn't swap that meal because it contains an allergen
+  you've listed. Would you like to choose a different swap?

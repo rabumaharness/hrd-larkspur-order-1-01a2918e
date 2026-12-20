@@ -1,10 +1,5 @@
 {
  "issues": [
-  "warn: 1 id argument(s) read from the delivery itself",
-  "warn: 13 interview ids removed from cites",
-  "warn: hand-off status open -> pending (tickets arrive as open)",
-  "warn: default: effect refund: required argument reason of payments_refund has no source; set to 'refund' (D79 marked default, check it)",
-  "warn: default: effect credit: required argument reason of payments_issue_credit has no source; set to 'credit' (D79 marked default, check it)",
   "warn: rule R01_safety cites nothing",
   "warn: rule R02_duplicate cites nothing",
   "warn: rule R03_skip cites nothing",
@@ -23,12 +18,6 @@
   "warn: rule R99 cites nothing"
  ],
  "model": "or-claude-sonnet-5.5",
- "repaired": 1,
- "sections": {
-  "calls": 2,
-  "frame_repaired": false,
-  "jobs_dropped": false,
-  "rules_default": null,
-  "rules_repaired": false
- }
+ "repaired": 0,
+ "sections": {}
 }

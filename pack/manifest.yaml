@@ -135,7 +135,7 @@ bindings:
     args:
       order_id: $snap.ticket.order_id
       amount: $amount
-      reason: refund
+      reason: '''refund'''
       idempotency_key: $idem
     cap: payments.remaining
   credit:
@@ -143,7 +143,7 @@ bindings:
     args:
       order_id: $snap.ticket.order_id
       amount: $amount
-      reason: credit
+      reason: '''credit'''
       idempotency_key: $idem
     cap: payments.remaining
   request_approval:

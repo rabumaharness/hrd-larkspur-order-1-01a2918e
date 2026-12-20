@@ -1,4 +1,4 @@
-version: 1.0.0
+version: 1.1.0
 client:
   name: Larkspur Pantry
   timezone: Europe/Dublin
@@ -219,6 +219,13 @@ params:
   name: approval_limit
   value: 30000
   comparison: at_or_above
+  versions:
+  - value: 30000
+    effective_from: '1970-01-01'
+    source: aoife.work.approval_limits_for_money
+  - value: 2000
+    effective_from: '2026-03-10'
+    source: brief
 - source: tomas.hint.office_customers
   name: office_prefix
   value: office-
@@ -226,8 +233,21 @@ params:
   name: cutoffs
   value:
     tue: Sunday 18:00
-    thu: Tuesday 18:00
+    thu: Tuesday 12:00
     sat: Thursday 18:00
+  versions:
+  - value:
+      tue: Sunday 18:00
+      thu: Tuesday 18:00
+      sat: Thursday 18:00
+    effective_from: '1970-01-01'
+    source: declan.work.kitchen_cutoff_deadlines
+  - value:
+      tue: Sunday 18:00
+      thu: Tuesday 12:00
+      sat: Thursday 18:00
+    effective_from: '2026-03-10'
+    source: brief
 derive:
   delivery_day:
     path: subscription.delivery_day
@@ -531,7 +551,7 @@ rules:
   - reply: ask_photo
   - status: pending
   summary: Ask for photo, no money
-- source: aoife.work.spoiled_items_complaint
+- source: brief
   id: R15_spoiled
   priority: 23
   kind: ticket.created
@@ -543,12 +563,12 @@ rules:
     - fact: missing_line
       present: true
   then:
-  - money: credit
+  - money: refund
     calc: line_price
     approval: true
-  - reply: credit_done
+  - reply: refund_done
   - status: solved
-  summary: Store credit for spoiled meal with photo
+  summary: Refund spoiled meal with photo to card
 - source: brief
   id: R99
   priority: 99
@@ -595,7 +615,6 @@ effects:
     role: action.file
 approvals:
   param: approval_limit
-  comparison: at_or_above
   subject_template: 'Ticket {ticket_id} order {order_id}: {amount} cents'
   hold_template: approval_hold
   on_reject:
@@ -608,6 +627,7 @@ approvals:
         param: office_prefix
     channel: '#office-orders'
     source: tomas.hint.office_customers
+  channel: '#accounts'
 handoff:
   note_effect: post_note
   status: pending
@@ -640,16 +660,10 @@ errors:
   max_retries: 3
 open_questions:
 - Exact weekly packing report format and recipient channel
-- Approval limit for store credits (only refunds of 300.00+ stated; applied to both)
+- 'Approval over €20 applied to all refunds (missing and spoiled), approver Aoife
+  in #accounts; wording said missing items only'
 - Pause length default when customer states none
 - Meal list for swaps
-- 'warn: default: effect refund: required argument reason of payments_refund has no
-  source; set to ''refund'' (D79 marked default, check it)'
-- 'warn: default: effect credit: required argument reason of payments_issue_credit
-  has no source; set to ''credit'' (D79 marked default, check it)'
-- 'warn: 1 id argument(s) read from the delivery itself'
-- 'warn: 13 interview ids removed from cites'
-- 'warn: hand-off status open -> pending (tickets arrive as open)'
 - 'warn: rule R01_safety cites nothing'
 - 'warn: rule R02_duplicate cites nothing'
 - 'warn: rule R03_skip cites nothing'
@@ -665,3 +679,10 @@ open_questions:
 - 'warn: rule R13_missing cites nothing'
 - 'warn: rule R14_spoiled_nophoto cites nothing'
 - 'warn: rule R15_spoiled cites nothing'
+- 'warn: rule R99 cites nothing'
+changelog:
+- version: 1.1.0
+  summary: 'Refund approval limit now over 20.00 (2000 cents) in #accounts from 2026-03-10;
+    spoiled items with photo refunded to card instead of credited; Thursday cutoff
+    moved to Tuesday 12:00 from 2026-03-10.'
+  source: brief

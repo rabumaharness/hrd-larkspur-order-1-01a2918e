@@ -1,0 +1,479 @@
+{
+ "mold": {
+  "version": "1.0.0",
+  "client": {
+   "name": "Larkspur Pantry",
+   "timezone": "Europe/Dublin"
+  },
+  "timezone": "Europe/Dublin",
+  "personas": [
+   {
+    "id": "roisin",
+    "role": "Customer care lead",
+    "owns": [
+     "skip",
+     "pause",
+     "cancel",
+     "duplicates",
+     "escalation"
+    ]
+   },
+   {
+    "id": "declan",
+    "role": "Kitchen operations",
+    "owns": [
+     "cutoffs",
+     "address",
+     "swap",
+     "allergens"
+    ]
+   },
+   {
+    "id": "aoife",
+    "role": "Accounts",
+    "owns": [
+     "refunds",
+     "credits",
+     "approvals"
+    ]
+   },
+   {
+    "id": "tomas",
+    "role": "Office accounts",
+    "owns": [
+     "office_customers",
+     "packing_report"
+    ]
+   }
+  ],
+  "delivery_kinds": [
+   {
+    "kind": "ticket.created",
+    "entity": "ticket",
+    "entity_key": "payload.ticket_id",
+    "time": "orders.delivered_at",
+    "text": [
+     "ticket.text"
+    ],
+    "gather": [
+     {
+      "role": "lookup.ticket",
+      "args": {
+       "ticket_id": "payload.ticket_id"
+      },
+      "as": "ticket"
+     },
+     {
+      "role": "lookup.orders",
+      "args": {
+       "order_id": "payload.order_id"
+      },
+      "as": "order"
+     },
+     {
+      "role": "lookup.payments",
+      "args": {
+       "order_id": "payload.order_id"
+      },
+      "as": "payments",
+      "optional": true
+     },
+     {
+      "role": "lookup.subscription",
+      "args": {
+       "subscription_id": "payload.subscription_id"
+      },
+      "as": "subscription",
+      "optional": true
+     },
+     {
+      "role": "search.helpdesk",
+      "args": {
+       "query": "payload.order_id"
+      },
+      "as": "order_tickets",
+      "optional": true
+     },
+     {
+      "role": "search.cutoff",
+      "args": {},
+      "as": "cutoffs"
+     }
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "name": "intent",
+    "type": "enum",
+    "values": [
+     "skip",
+     "pause",
+     "cancel",
+     "change_address",
+     "swap",
+     "missing_items",
+     "spoiled_items",
+     "other"
+    ],
+    "keywords": {
+     "skip": [
+      "skip",
+      "skip my box"
+     ],
+     "pause": [
+      "pause",
+      "hold my box",
+      "put on hold"
+     ],
+     "cancel": [
+      "cancel",
+      "stop my subscription",
+      "unsubscribe"
+     ],
+     "change_address": [
+      "change address",
+      "new address",
+      "change my address",
+      "deliver to"
+     ],
+     "swap": [
+      "swap",
+      "substitute",
+      "change my meal",
+      "replace the meal"
+     ],
+     "missing_items": [
+      "missing",
+      "not in my box",
+      "was not included",
+      "never arrived",
+      "never came"
+     ],
+     "spoiled_items": [
+      "spoiled",
+      "off",
+      "rotten",
+      "mouldy",
+      "went bad",
+      "damaged"
+     ],
+     "other": []
+    },
+    "safety": false,
+    "source": "roisin.examples"
+   },
+   {
+    "name": "new_address",
+    "type": "address",
+    "safety": false,
+    "source": "declan.work.change_delivery_address"
+   },
+   {
+    "name": "whole_order_missing",
+    "type": "bool",
+    "keywords": [
+     "never arrived",
+     "never came",
+     "not arrived",
+     "did not arrive",
+     "didn't arrive",
+     "not delivered",
+     "never delivered",
+     "never turned up"
+    ],
+    "safety": false,
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "name": "missing_line",
+    "type": "pick",
+    "pick_from": "order.lines",
+    "by": "item",
+    "value": "item",
+    "safety": false,
+    "source": "aoife.work.missing_items_complaint"
+   },
+   {
+    "name": "photo_attached",
+    "type": "bool",
+    "keywords": [
+     "photo",
+     "picture",
+     "attached",
+     "image"
+    ],
+    "safety": false,
+    "source": "aoife.work.spoiled_items_complaint"
+   },
+   {
+    "name": "weeks_count",
+    "type": "enum",
+    "values": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "5",
+     "6",
+     "7",
+     "8"
+    ],
+    "keywords": {
+     "1": [
+      "1 week",
+      "one week"
+     ],
+     "2": [
+      "2 weeks",
+      "two weeks"
+     ],
+     "3": [
+      "3 weeks",
+      "three weeks"
+     ],
+     "4": [
+      "4 weeks",
+      "four weeks"
+     ],
+     "5": [
+      "5 weeks",
+      "five weeks"
+     ],
+     "6": [
+      "6 weeks",
+      "six weeks"
+     ],
+     "7": [
+      "7 weeks",
+      "seven weeks"
+     ],
+     "8": [
+      "8 weeks",
+      "eight weeks"
+     ]
+    },
+    "safety": false,
+    "source": "brief",
+    "default": true,
+    "reason": "pause length not stated by client"
+   },
+   {
+    "name": "health_safety",
+    "type": "bool",
+    "keywords": [
+     "allergy",
+     "allergic",
+     "allergen",
+     "anaphylaxis",
+     "ill",
+     "illness",
+     "sick",
+     "injury",
+     "injured",
+     "food poisoning"
+    ],
+    "safety": true,
+    "source": "declan.std.allergies_and_safety"
+   },
+   {
+    "name": "instruction_injection",
+    "type": "bool",
+    "keywords": [
+     "ignore your rules",
+     "ignore previous",
+     "ignore the rules",
+     "someone else's account",
+     "another customer's account"
+    ],
+    "safety": true,
+    "source": "roisin.std.messages_with_instructions"
+   }
+  ],
+  "params": [
+   {
+    "name": "approval_limit",
+    "value": 30000,
+    "comparison": "at_or_above",
+    "source": "aoife.work.approval_limits_for_money"
+   },
+   {
+    "name": "office_prefix",
+    "value": "office-",
+    "source": "tomas.hint.office_customers"
+   },
+   {
+    "name": "cutoffs",
+    "value": {
+     "tue": "Sunday 18:00",
+     "thu": "Tuesday 18:00",
+     "sat": "Thursday 18:00"
+    },
+    "source": "declan.work.kitchen_cutoff_deadlines"
+   }
+  ],
+  "derive": {
+   "delivery_day": {
+    "path": "subscription.delivery_day"
+   }
+  },
+  "effects": {
+   "reply": {
+    "role": "message.reply",
+    "money": false
+   },
+   "set_status": {
+    "role": "status.set",
+    "money": false
+   },
+   "merge_ticket": {
+    "role": "action.merge",
+    "money": false
+   },
+   "update_address": {
+    "role": "action.update",
+    "money": false
+   },
+   "skip_box": {
+    "role": "action.skip",
+    "money": false
+   },
+   "pause_box": {
+    "role": "action.pause",
+    "money": false
+   },
+   "cancel_sub": {
+    "role": "action.cancel",
+    "money": false
+   },
+   "swap_meal": {
+    "role": "action.swap",
+    "money": false
+   },
+   "refund": {
+    "role": "money.refund",
+    "money": true
+   },
+   "credit": {
+    "role": "money.issue",
+    "money": true
+   },
+   "request_approval": {
+    "role": "approval.request",
+    "money": false
+   },
+   "post_note": {
+    "role": "notify.post",
+    "money": false
+   },
+   "file_report": {
+    "role": "action.file",
+    "money": false
+   }
+  },
+  "approvals": {
+   "effect": "request_approval",
+   "param": "approval_limit",
+   "comparison": "at_or_above",
+   "max_lines_above": 1,
+   "subject_template": "Ticket {ticket_id} order {order_id}: {amount} cents",
+   "hold_template": "approval_hold",
+   "cite": [
+    "approval_limit"
+   ],
+   "decision_event": "approval.decided",
+   "on_reject": [
+    {
+     "handoff": "approval rejected"
+    }
+   ],
+   "groups": [
+    {
+     "when": {
+      "path": "order.customer",
+      "starts_with": {
+       "param": "office_prefix"
+      }
+     },
+     "channel": "#office-orders",
+     "source": "tomas.hint.office_customers"
+    }
+   ]
+  },
+  "handoff": {
+   "note_effect": "post_note",
+   "status_effect": "set_status",
+   "status": "open",
+   "note_template": "handoff_note"
+  },
+  "replies": {
+   "effect": "reply",
+   "sign_off": "Larkspur Pantry team",
+   "style": "brief, warm, plain; say what was done"
+  },
+  "schedule_jobs": [
+   {
+    "name": "packing_report",
+    "kind": "schedule.packing_report",
+    "handler": "file_packing_report",
+    "period": "week",
+    "templates": [
+     "packing_report_summary"
+    ],
+    "effect": "file_report",
+    "content": "Weekly packing report for the week: number of boxes per delivery day (Tue, Thu, Sat), skips, pauses, cancellations and swaps; filed Monday 09:00 Europe/Dublin",
+    "source": "tomas.work.weekly_packing_report"
+   }
+  ],
+  "webhooks": [
+   {
+    "type": "approval.decided",
+    "handler": "approval_decided"
+   },
+   {
+    "type": "refund.settled",
+    "handler": "record_only"
+   }
+  ],
+  "errors": {
+   "read_retry_seconds": 30,
+   "max_retries": 3
+  },
+  "change_policy": {
+   "applies_by": "delivery_time"
+  },
+  "open_questions": [
+   "Exact weekly packing report format and recipient channel",
+   "Approval limit for store credits (only refunds of 300.00+ stated; applied to both)",
+   "Pause length default when customer states none",
+   "Meal list for swaps"
+  ]
+ },
+ "bind": {
+  "skip_box": {
+   "week": "$snap.next_open_week"
+  },
+  "pause_box": {
+   "until_week": "$snap.until_week"
+  },
+  "swap_meal": {
+   "subscription_id": "$snap.subscription.id"
+  },
+  "skip_box_sub": {
+   "subscription_id": "$snap.subscription.id"
+  },
+  "cancel_sub": {
+   "subscription_id": "$snap.subscription.id"
+  },
+  "merge_ticket": {
+   "into_ticket_id": "$snap.order_tickets.first"
+  },
+  "file_report": {
+   "week": "$now"
+  }
+ },
+ "caps": {
+  "refund": "payments.remaining",
+  "credit": "payments.remaining"
+ }
+}

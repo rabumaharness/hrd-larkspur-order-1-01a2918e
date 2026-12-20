@@ -1,0 +1,21 @@
+{
+ "changed": {
+  "approvals": [
+   "channel",
+   "comparison"
+  ],
+  "bindings": [
+   "credit",
+   "refund"
+  ],
+  "params": [
+   "approval_limit",
+   "cutoffs"
+  ],
+  "rules": [
+   "R15_spoiled"
+  ]
+ },
+ "class": "code",
+ "data_release": false
+}
